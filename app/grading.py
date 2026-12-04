@@ -1,3 +1,4 @@
+import json
 import re
 import unicodedata
 
@@ -54,3 +55,15 @@ def grade_item(kind: str, payload: dict, given: str):
         return GRADERS[kind](payload, given)
     expected = str(payload["answer"])
     return grade_typed(given, expected, vocab=kind == "vocab"), expected, None
+
+
+@grader("text")
+def _grade_text(payload, given):
+    """Reading comprehension: `given` is a JSON list with the chosen option of each question."""
+    want = [q["answer"] for q in payload["questions"]]
+    try:
+        got = json.loads(given)
+    except ValueError:
+        got = []
+    marks = [i < len(got) and got[i] == w for i, w in enumerate(want)]
+    return ("exact" if all(marks) else "wrong"), want, marks

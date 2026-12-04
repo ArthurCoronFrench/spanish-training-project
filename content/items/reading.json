@@ -1,0 +1,62 @@
+[
+ {
+  "id": "t:valencia",
+  "kind": "text",
+  "tag": "reading",
+  "cefr": "B1",
+  "payload": {
+   "title": "Un fin de semana en Valencia",
+   "text": "El sábado fuimos a Valencia en tren. Llegamos a las diez y dejamos las maletas en el hotel. Por la mañana visitamos la Ciudad de las Artes y las Ciencias, y a mediodía comimos una paella en un restaurante cerca de la playa. Por la tarde alquilamos unas bicicletas y recorrimos el antiguo cauce del río Turia. Volvimos a casa el domingo, cansados pero muy contentos.",
+   "questions": [
+    {
+     "q": "¿Cómo viajaron a Valencia?",
+     "options": [
+      "En tren",
+      "En coche",
+      "En avión"
+     ],
+     "answer": "En tren"
+    },
+    {
+     "q": "¿Qué hicieron por la tarde?",
+     "options": [
+      "Durmieron la siesta",
+      "Alquilaron bicicletas",
+      "Visitaron un museo"
+     ],
+     "answer": "Alquilaron bicicletas"
+    }
+   ]
+  }
+ },
+ {
+  "id": "t:teletrabajo",
+  "kind": "text",
+  "tag": "reading",
+  "cefr": "B2",
+  "payload": {
+   "title": "El auge del teletrabajo",
+   "text": "Desde la pandemia, el teletrabajo se ha extendido en España, aunque no todas las empresas lo ven con buenos ojos. Quienes lo defienden señalan que ahorra tiempo en desplazamientos y mejora la conciliación familiar. Sin embargo, algunos trabajadores echan de menos el contacto con sus compañeros y admiten que les cuesta desconectar al terminar la jornada. Por eso, muchas organizaciones optan por un modelo híbrido, con dos o tres días de oficina a la semana.",
+   "questions": [
+    {
+     "q": "¿Qué ventaja del teletrabajo menciona el texto?",
+     "options": [
+      "Ahorrar tiempo en desplazamientos",
+      "Cobrar un sueldo mayor",
+      "Trabajar menos horas"
+     ],
+     "answer": "Ahorrar tiempo en desplazamientos"
+    },
+    {
+     "q": "¿Qué solución adoptan muchas empresas?",
+     "options": [
+      "Prohibir el teletrabajo",
+      "Un modelo híbrido",
+      "Cerrar las oficinas"
+     ],
+     "answer": "Un modelo híbrido"
+    }
+   ]
+  }
+ }
+]
