@@ -36,6 +36,8 @@ class Review(SQLModel, table=True):
     item_id: str = Field(foreign_key="item.id")
     at: datetime = Field(default_factory=datetime.utcnow)
     correct: bool
+    verdict: str = ""
+    xp: int = 0
     ms: int | None = None
 
 

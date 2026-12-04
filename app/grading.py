@@ -35,3 +35,22 @@ def similarity(a: str, b: str) -> float:
     if _model is None:
         _model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
     return float(util.cos_sim(*_model.encode([a, b])))
+
+
+GRADERS = {}
+
+
+def grader(kind: str):
+    """Register a grading function for an item kind: fn(payload, given) -> (verdict, expected, detail)."""
+    def deco(fn):
+        GRADERS[kind] = fn
+        return fn
+    return deco
+
+
+def grade_item(kind: str, payload: dict, given: str):
+    """Verdict is 'exact', 'accent' (right, but accents/approximate) or 'wrong'."""
+    if kind in GRADERS:
+        return GRADERS[kind](payload, given)
+    expected = str(payload["answer"])
+    return grade_typed(given, expected, vocab=kind == "vocab"), expected, None

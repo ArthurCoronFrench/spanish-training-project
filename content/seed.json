@@ -1,6 +1,0 @@
-[
- {"id":"v:arbitro","kind":"vocab","tag":"sport","payload":{"prompt":{"en":"referee","fr":"arbitre"},"answer":"el árbitro"}},
- {"id":"c:serEvt","kind":"cloze","tag":"serEvt","payload":{"sentence":"El concierto ___ en el Palacio de Deportes.","options":["es","está"],"answer":"es"}},
- {"id":"c:subjDes","kind":"cloze","tag":"subjDes","payload":{"sentence":"Quiero que ___ conmigo al partido.","options":["vengas","vienes"],"answer":"vengas"}},
- {"id":"o:finde","kind":"order","tag":"o","payload":{"prompt":{"en":"What did you do at the weekend?","fr":"Qu’as-tu fait ce week-end ?"},"words":["¿Qué","hiciste","el","fin","de","semana?"],"answer":"¿Qué hiciste el fin de semana?"}}
-]

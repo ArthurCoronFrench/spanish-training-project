@@ -1,0 +1,146 @@
+{
+ "serEvt": {
+  "en": "SER for where an event takes place.",
+  "fr": "SER pour le lieu d’un événement."
+ },
+ "estSt": {
+  "en": "ESTAR for temporary states.",
+  "fr": "ESTAR pour un état temporaire."
+ },
+ "estTaste": {
+  "en": "ESTAR for how something tastes or looks right now.",
+  "fr": "ESTAR pour l’impression du moment (goût, aspect)."
+ },
+ "serQual": {
+  "en": "SER aburrido = boring; ESTAR aburrido = bored.",
+  "fr": "SER aburrido = ennuyeux ; ESTAR aburrido = s’ennuyer."
+ },
+ "subjDes": {
+  "en": "Wish or request + que → subjunctive.",
+  "fr": "Souhait ou demande + que → subjonctif."
+ },
+ "subjImp": {
+  "en": "Es importante que… → subjunctive.",
+  "fr": "Es importante que… → subjonctif."
+ },
+ "indCre": {
+  "en": "Affirmative creer que → indicative.",
+  "fr": "Creer que affirmatif → indicatif."
+ },
+ "subjNo": {
+  "en": "No creer que → subjunctive.",
+  "fr": "No creer que → subjonctif."
+ },
+ "subjCu": {
+  "en": "Cuando + future action → subjunctive.",
+  "fr": "Cuando + action future → subjonctif."
+ },
+ "si2": {
+  "en": "Unlikely si-clause → imperfect subjunctive.",
+  "fr": "Si hypothétique → imparfait du subjonctif."
+ },
+ "porC": {
+  "en": "POR = cause, reason, thanks.",
+  "fr": "POR = cause, raison, remerciement."
+ },
+ "paraR": {
+  "en": "PARA = recipient or purpose.",
+  "fr": "PARA = destinataire ou but."
+ },
+ "paraD": {
+  "en": "PARA + place = destination.",
+  "fr": "PARA + lieu = destination."
+ },
+ "pret": {
+  "en": "Pretérito: finished action.",
+  "fr": "Pretérito : action terminée."
+ },
+ "imp": {
+  "en": "Imperfecto: habit in the past.",
+  "fr": "Imparfait : habitude passée."
+ },
+ "gus": {
+  "en": "Gustar agrees with what is liked.",
+  "fr": "Gustar s’accorde avec la chose aimée."
+ },
+ "k": {
+  "en": "Subjunctive: yo-form minus -o, then flip the vowel (ar→e, er/ir→a).",
+  "fr": "Subjonctif : forme yo sans -o, puis voyelle inversée (ar→e, er/ir→a)."
+ },
+ "o": {
+  "en": "Build the sentence in natural word order.",
+  "fr": "Construis la phrase dans l’ordre naturel."
+ },
+ "ser_estar": {
+  "en": "Ser vs estar",
+  "fr": "Ser vs estar"
+ },
+ "subjunctive": {
+  "en": "Subjunctive",
+  "fr": "Subjonctif"
+ },
+ "por_para": {
+  "en": "Por vs para",
+  "fr": "Por vs para"
+ },
+ "tense": {
+  "en": "Verb tenses",
+  "fr": "Temps verbaux"
+ },
+ "agreement": {
+  "en": "Agreement",
+  "fr": "Accords"
+ },
+ "preposition": {
+  "en": "Prepositions",
+  "fr": "Prépositions"
+ },
+ "word_order": {
+  "en": "Word order",
+  "fr": "Ordre des mots"
+ },
+ "vocabulary": {
+  "en": "Vocabulary choice",
+  "fr": "Choix du vocabulaire"
+ },
+ "spelling": {
+  "en": "Spelling",
+  "fr": "Orthographe"
+ },
+ "sport": {
+  "en": "Vocabulary: sport",
+  "fr": "Vocabulaire : sport"
+ },
+ "travel": {
+  "en": "Vocabulary: travel",
+  "fr": "Vocabulaire : voyage"
+ },
+ "news": {
+  "en": "Vocabulary: news",
+  "fr": "Vocabulaire : actualité"
+ },
+ "culture": {
+  "en": "Vocabulary: culture",
+  "fr": "Vocabulaire : culture"
+ },
+ "humour": {
+  "en": "Vocabulary: humour",
+  "fr": "Vocabulaire : humour"
+ },
+ "tech": {
+  "en": "Vocabulary: tech",
+  "fr": "Vocabulaire : tech"
+ },
+ "reading": {
+  "en": "Reading comprehension",
+  "fr": "Compréhension écrite"
+ },
+ "listening": {
+  "en": "Listening and dictation",
+  "fr": "Compréhension orale et dictée"
+ },
+ "speaking": {
+  "en": "Speaking and pronunciation",
+  "fr": "Expression orale et prononciation"
+ }
+}

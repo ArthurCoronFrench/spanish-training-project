@@ -1,21 +1,28 @@
 import hashlib
 import json
+import random
 import tempfile
 import time
+from collections import Counter
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from sqlalchemy import func
 from sqlmodel import Session, select
 
 from . import llm, speech
-from .grading import grade_typed
+from .grading import grade_item
 from .models import Card, Item, Review, User, engine, init_db
 from .srs import CardState
 from .srs import review as srs_review
+
+XP = {"exact": 10, "accent": 7, "wrong": 2}
+EPOCH = datetime(1970, 1, 1)
 
 
 @asynccontextmanager
@@ -33,28 +40,48 @@ def db():
         yield s
 
 
+def _content(name: str):
+    return json.loads(Path("content", name).read_text(encoding="utf-8"))
+
+
+def _public(it: Item) -> dict:
+    """Item as sent to the client: answers never leave the server."""
+    p = json.loads(it.payload)
+    p.pop("answer", None)
+    for q in p.get("questions", []):
+        q.pop("answer", None)
+    return {"id": it.id, "kind": it.kind, "tag": it.tag, "cefr": it.cefr, "payload": p}
+
+
 @app.post("/api/users")
-def create_user(name: str, help_lang: str = "en", s: Session = Depends(db)):
-    u = User(name=name, help_lang=help_lang)
-    s.add(u); s.commit(); s.refresh(u)
+def get_or_create_user(name: str, s: Session = Depends(db)):
+    u = s.exec(select(User).where(User.name == name)).first()
+    if not u:
+        u = User(name=name)
+        s.add(u); s.commit(); s.refresh(u)
     return u
+
+
+@app.get("/api/rules")
+def rules():
+    return _content("rules.json")
+
+
+@app.get("/api/sheet")
+def sheet():
+    return _content("sheet.json")
 
 
 @app.get("/api/session/{user_id}")
 def session(user_id: int, n: int = 20, s: Session = Depends(db)):
-    """~60% due reviews (oldest first), the rest new items."""
-    due = s.exec(select(Card).where(Card.user_id == user_id, Card.due <= today(), Card.reps >= 0)
+    """~60% due reviews (oldest first), the rest new items; shuffled to interleave skills."""
+    due = s.exec(select(Card).where(Card.user_id == user_id, Card.due <= today())
                  .order_by(Card.due).limit(n * 6 // 10)).all()
-    ids = [c.item_id for c in due]
     seen = select(Card.item_id).where(Card.user_id == user_id)
-    new = s.exec(select(Item).where(Item.id.not_in(seen)).limit(n - len(ids))).all()
-    items = [s.get(Item, i) for i in ids] + list(new)
-    out = []
-    for it in items:
-        p = json.loads(it.payload)
-        p.pop("answer", None)
-        out.append({"id": it.id, "kind": it.kind, "tag": it.tag, "payload": p})
-    return out
+    new = s.exec(select(Item).where(Item.id.not_in(seen)).order_by(func.random()).limit(n - len(due))).all()
+    items = [s.get(Item, c.item_id) for c in due] + list(new)
+    random.shuffle(items)
+    return [_public(i) for i in items]
 
 
 class Answer(BaseModel):
@@ -69,14 +96,39 @@ def answer(a: Answer, s: Session = Depends(db)):
     item = s.get(Item, a.item_id)
     if not item:
         raise HTTPException(404, "unknown item")
-    expected = str(json.loads(item.payload)["answer"])
-    verdict = grade_typed(a.given, expected, vocab=item.kind == "vocab")
+    p = json.loads(item.payload)
+    verdict, expected, detail = grade_item(item.kind, p, a.given)
     ok = verdict != "wrong"
     card = s.get(Card, (a.user_id, a.item_id)) or Card(user_id=a.user_id, item_id=a.item_id)
     new = srs_review(CardState(card.ease, card.interval, card.reps, card.lapses, card.due), ok, today())
     card.ease, card.interval, card.reps, card.lapses, card.due = new.ease, new.interval, new.reps, new.lapses, new.due
-    s.add(card); s.add(Review(user_id=a.user_id, item_id=a.item_id, correct=ok, ms=a.ms)); s.commit()
-    return {"verdict": verdict, "answer": expected, "next_due": new.due}
+    s.add(card)
+    s.add(Review(user_id=a.user_id, item_id=a.item_id, correct=ok, verdict=verdict, xp=XP[verdict], ms=a.ms))
+    s.commit()
+    return {"verdict": verdict, "answer": expected, "detail": detail, "xp": XP[verdict],
+            "explain": p.get("why"), "next_due": new.due}
+
+
+@app.get("/api/stats/{user_id}")
+def stats(user_id: int, s: Session = Depends(db)):
+    d = today()
+    by_day = Counter()
+    for r in s.exec(select(Review).where(Review.user_id == user_id)).all():
+        by_day[(r.at - EPOCH).days] += r.xp
+    cur, streak = (d if by_day[d] else d - 1), 0
+    while by_day[cur]:
+        streak += 1
+        cur -= 1
+    wrong = s.exec(select(Item.tag).join(Review, Review.item_id == Item.id)
+                   .where(Review.user_id == user_id, Review.verdict == "wrong")).all()
+    seen = select(Card.item_id).where(Card.user_id == user_id)
+    return {
+        "xp": sum(by_day.values()), "today": by_day[d], "streak": streak,
+        "days": [by_day[d - 13 + i] for i in range(14)],
+        "weak": Counter(t for t in wrong if t).most_common(3),
+        "due": len(s.exec(select(Card).where(Card.user_id == user_id, Card.due <= d)).all()),
+        "new": s.exec(select(func.count()).select_from(Item).where(Item.id.not_in(seen))).one(),
+    }
 
 
 class Essay(BaseModel):
@@ -109,5 +161,5 @@ def tts(text: str):
     return FileResponse(out, media_type="audio/wav")
 
 
-if Path("static").exists():  # drop the web app (index.html) here
+if Path("static").exists():
     app.mount("/", StaticFiles(directory="static", html=True), name="static")
