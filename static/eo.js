@@ -22,7 +22,7 @@ KINDS.speak = {ask: (it, box) => new Promise(res => {
           const r = await fetch("/api/speaking?target=" + encodeURIComponent(text), {method: "POST", body: fd}).then(json);
           $("#st").textContent = "👂 " + r.heard;
           res(r.heard);
-        } catch (e) { $("#rec").disabled = false; $("#st").textContent = T("mic"); }
+        } catch (e) { $("#rec").disabled = false; $("#st").textContent = e.status ? e.message : T("mic"); }
       };
       rec.start();
       $("#rec").textContent = "■ " + T("stop");

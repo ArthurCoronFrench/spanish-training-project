@@ -15,7 +15,7 @@ SCREENS.write = {label: {en: "Writing", fr: "Écriture"}, run() {
     try {
       const r = await post("/writing", {user_id: S.user.id, text, level: "B2", help_lang: S.lang === "fr" ? "French" : "English"});
       $("#out").innerHTML = `<h3>${T("corrected")}</h3><p>${esc(r.corrected)}</p><h3>${T("natural")}</h3><p>${esc(r.natural)}</p><ul>${(r.errors || []).map(e => `<li><s>${esc(e.span)}</s> → <b>${esc(e.fix)}</b> <span class="mut">${esc(e.why)}</span></li>`).join("")}</ul><p class="mut">+${r.new_cards} ${T("cards")}</p>`;
-    } catch (e) { $("#out").textContent = T("llm"); }
+    } catch (e) { $("#out").textContent = (e.status === 503 ? T("llm") + " " : "") + e.message; }
   };
 }};
 

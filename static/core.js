@@ -11,7 +11,20 @@ const TX = {
 };
 const T = k => TX[S.lang][k] ?? k;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-const json = r => { if (!r.ok) throw new Error(r.status); return r.json(); };
+const json = async r => {
+  if (!r.ok) {
+    let d = "";
+    try { d = (await r.json()).detail; } catch (e) { /* not JSON */ }
+    const err = new Error(typeof d === "string" && d ? d : "server error, see the terminal running uvicorn");
+    err.status = r.status;
+    throw err;
+  }
+  return r.json();
+};
+function fail(e) {
+  app.innerHTML = `<div class="card"><p class="no">${esc(e.status ? `${e.status}: ${e.message}` : T("offline"))}</p><button id="hm">${T("home")}</button></div>`;
+  $("#hm").onclick = home;
+}
 const get = p => fetch("/api" + p).then(json);
 const post = (p, o) => fetch("/api" + p, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(o)}).then(json);
 
@@ -49,7 +62,7 @@ KINDS.order = {ask: (it, box) => new Promise(res => {
 
 async function play() {
   let items;
-  try { items = await get(`/session/${S.user.id}?n=20`); } catch (e) { return home(); }
+  try { items = await get(`/session/${S.user.id}?n=20`); } catch (e) { return fail(e); }
   items = items.filter(it => KINDS[it.kind]);
   let n = 0, hits = 0, tot = 0, xp = 0;
   for (const it of items) {
@@ -61,7 +74,7 @@ async function play() {
     if (given === false) return home();
     if (given === null) continue;
     let r;
-    try { r = await post("/answer", {user_id: S.user.id, item_id: it.id, given}); } catch (e) { return home(); }
+    try { r = await post("/answer", {user_id: S.user.id, item_id: it.id, given}); } catch (e) { return fail(e); }
     tot++; if (r.verdict !== "wrong") hits++; xp += r.xp;
     document.querySelectorAll("#box button, #box input").forEach(e => e.disabled = true);
     const exp = Array.isArray(r.answer) ? r.answer.join(" · ") : r.answer, bad = r.verdict === "wrong";
@@ -75,7 +88,7 @@ async function play() {
 
 async function home() {
   let st;
-  try { st = await get(`/stats/${S.user.id}`); } catch (e) { app.innerHTML = `<p class="no">${T("offline")}</p>`; return; }
+  try { st = await get(`/stats/${S.user.id}`); } catch (e) { return fail(e); }
   const mx = Math.max(60, ...st.days), lv = Math.floor(st.xp / 300) + 1;
   app.innerHTML = `<div class="row"><h1>Español Diario</h1><div class="lg">${["en", "fr"].map(l => `<button data-lg="${l}" class="${S.lang === l ? "on" : ""}">${l.toUpperCase()}</button>`).join("")}</div></div>
 <div class="card"><div class="row"><span>🔥 <b>${st.streak}</b> ${T("streak")}</span><span>${T("lvl")} <b>${lv}</b> · ${st.xp} XP</span></div><div class="mut" style="margin:10px 0 4px">${T("today")}: ${st.today}/150 XP</div><div class="bar"><i style="width:${Math.min(100, st.today / 1.5)}%"></i></div></div>

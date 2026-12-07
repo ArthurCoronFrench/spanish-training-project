@@ -2,12 +2,11 @@ import hashlib
 import json
 import random
 import tempfile
-import time
 from collections import Counter
 from contextlib import asynccontextmanager
-from datetime import datetime
 from pathlib import Path
 
+import httpx
 from fastapi import Depends, FastAPI, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -18,11 +17,12 @@ from sqlmodel import Session, select
 from . import llm, speech
 from .grading import grade_item, speak_score
 from .models import Card, Item, Review, User, Writing, engine, init_db
+from .config import settings
 from .srs import CardState
 from .srs import review as srs_review
+from .timeutil import day_of, today
 
 XP = {"exact": 10, "accent": 7, "wrong": 2}
-EPOCH = datetime(1970, 1, 1)
 
 
 @asynccontextmanager
@@ -32,7 +32,6 @@ async def lifespan(_):
 
 
 app = FastAPI(title="Español Diario", lifespan=lifespan)
-today = lambda: int(time.time() // 86400)
 
 
 def db():
@@ -114,7 +113,7 @@ def stats(user_id: int, s: Session = Depends(db)):
     d = today()
     by_day = Counter()
     for r in s.exec(select(Review).where(Review.user_id == user_id)).all():
-        by_day[(r.at - EPOCH).days] += r.xp
+        by_day[day_of(r.at)] += r.xp
     cur, streak = (d if by_day[d] else d - 1), 0
     while by_day[cur]:
         streak += 1
@@ -141,7 +140,13 @@ class Essay(BaseModel):
 @app.post("/api/writing")
 async def writing(e: Essay, s: Session = Depends(db)):
     """LLM correction. Every error becomes a 'fix' card due today, so it comes back in the next session."""
-    res = await llm.correct_writing(e.text, e.level, e.help_lang)
+    try:
+        res = await llm.correct_writing(e.text, e.level, e.help_lang)
+    except httpx.HTTPError as ex:  # server down, model not pulled, timeout...
+        body = getattr(getattr(ex, "response", None), "text", "") or ""
+        raise HTTPException(503, f"{settings.llm_base_url} (model {settings.llm_model}): {type(ex).__name__}: {ex} {body[:200]}".strip())
+    except (ValueError, KeyError, TypeError) as ex:
+        raise HTTPException(502, f"The model returned unusable output: {ex}")
     new = 0
     for err in res.get("errors", []):
         if not isinstance(err, dict):
@@ -167,6 +172,8 @@ async def speaking(target: str, audio: UploadFile):
         f.write(await audio.read())
     try:
         heard = speech.transcribe(f.name)
+    except Exception as ex:  # missing package, model download failure, undecodable audio...
+        raise HTTPException(503, f"Speech model unavailable: {type(ex).__name__}: {ex}")
     finally:
         Path(f.name).unlink(missing_ok=True)
     return {"heard": heard, "score": speak_score(target, heard)}
@@ -176,7 +183,10 @@ async def speaking(target: str, audio: UploadFile):
 def tts(text: str):
     out = speech.audio_path(text)
     if not out.exists():
-        speech.synthesize(text, out)
+        try:
+            speech.synthesize(text, out)
+        except Exception as ex:
+            raise HTTPException(503, f"Piper unavailable: {ex}")
     return FileResponse(out, media_type="audio/wav")
 
 

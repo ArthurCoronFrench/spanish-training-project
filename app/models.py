@@ -1,9 +1,13 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from sqlmodel import Field, SQLModel, create_engine
 
 from .config import settings
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)  # recent SQLModel versions reject naive datetimes
 
 
 class User(SQLModel, table=True):
@@ -34,7 +38,7 @@ class Review(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     user_id: int = Field(foreign_key="user.id")
     item_id: str = Field(foreign_key="item.id")
-    at: datetime = Field(default_factory=datetime.utcnow)
+    at: datetime = Field(default_factory=utcnow)
     correct: bool
     verdict: str = ""
     xp: int = 0
@@ -44,7 +48,7 @@ class Review(SQLModel, table=True):
 class Writing(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     user_id: int = Field(foreign_key="user.id")
-    at: datetime = Field(default_factory=datetime.utcnow)
+    at: datetime = Field(default_factory=utcnow)
     text: str
     result: str  # JSON returned by the LLM
 

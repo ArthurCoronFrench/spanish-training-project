@@ -23,3 +23,13 @@ def test_grading():
     assert grade_typed("arbitro", "el árbitro", vocab=True) == "accent"
     assert grade_typed("el árbitro", "árbitro", vocab=True) == "exact"
     assert grade_typed("ano", "año") == "wrong"
+
+
+def test_day_of_accepts_naive_and_aware_datetimes():
+    from datetime import datetime, timedelta, timezone
+
+    from app.timeutil import day_of
+
+    naive = datetime(2026, 12, 7, 23, 30)
+    aware = datetime(2026, 12, 8, 0, 30, tzinfo=timezone(timedelta(hours=1)))  # 23:30 UTC on the 7th
+    assert day_of(naive) == day_of(aware)
