@@ -1,0 +1,42 @@
+[
+ {
+  "id": "d:0",
+  "kind": "dictation",
+  "tag": "listening",
+  "cefr": "B1",
+  "payload": {
+   "text": "¿Qué hiciste el fin de semana?",
+   "answer": "¿Qué hiciste el fin de semana?"
+  }
+ },
+ {
+  "id": "d:1",
+  "kind": "dictation",
+  "tag": "listening",
+  "cefr": "B1",
+  "payload": {
+   "text": "Me encantaría viajar a Sevilla el año que viene.",
+   "answer": "Me encantaría viajar a Sevilla el año que viene."
+  }
+ },
+ {
+  "id": "d:2",
+  "kind": "dictation",
+  "tag": "listening",
+  "cefr": "B1",
+  "payload": {
+   "text": "Hace tiempo que no veo un partido en directo.",
+   "answer": "Hace tiempo que no veo un partido en directo."
+  }
+ },
+ {
+  "id": "d:3",
+  "kind": "dictation",
+  "tag": "listening",
+  "cefr": "B1",
+  "payload": {
+   "text": "No creo que el árbitro haya visto la falta.",
+   "answer": "No creo que el árbitro haya visto la falta."
+  }
+ }
+]

@@ -1,3 +1,4 @@
+import hashlib
 import re
 import subprocess
 from difflib import SequenceMatcher
@@ -31,3 +32,8 @@ def synthesize(text: str, out: Path) -> Path:
     subprocess.run(["piper", "--model", settings.piper_voice, "--output_file", str(out)],
                    input=text.encode("utf-8"), check=True)
     return out
+
+
+def audio_path(text: str) -> Path:
+    """Stable cache path for the audio of a sentence (shared by the API and the pre-generation script)."""
+    return Path("data/audio") / (hashlib.sha1(text.encode("utf-8")).hexdigest()[:16] + ".wav")

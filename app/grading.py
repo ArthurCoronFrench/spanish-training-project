@@ -67,3 +67,15 @@ def _grade_text(payload, given):
         got = []
     marks = [i < len(got) and got[i] == w for i, w in enumerate(want)]
     return ("exact" if all(marks) else "wrong"), want, marks
+
+
+def _words(s: str) -> list[str]:
+    return re.findall(r"\w+", s.lower())
+
+
+@grader("dictation")
+def _grade_dictation(payload, given):
+    """Dictation: punctuation and case don't matter; wrong accents only are 'accent' (half-right)."""
+    expected = str(payload["answer"])
+    g, e = " ".join(_words(given)), " ".join(_words(expected))
+    return ("exact" if g == e else "accent" if strip_accents(g) == strip_accents(e) else "wrong"), expected, None

@@ -155,7 +155,7 @@ async def speaking(target: str, audio: UploadFile):
 
 @app.get("/api/tts")
 def tts(text: str):
-    out = Path("data/audio") / (hashlib.sha1(text.encode()).hexdigest()[:16] + ".wav")
+    out = speech.audio_path(text)
     if not out.exists():
         speech.synthesize(text, out)
     return FileResponse(out, media_type="audio/wav")
