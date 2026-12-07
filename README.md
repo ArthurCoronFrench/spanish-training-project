@@ -1,37 +1,43 @@
 # Español Diario
 
-Application d’entraînement quotidien à l’espagnol (Espagne), **gratuite et 100 % locale** : jeux courts, mémoire des exercices passés et les quatre compétences (CE, CO, EE, EO). Backend FastAPI + SQLite, client web sans étape de build, modèles ML/DL qui tournent sur un PC portable.
+**FR —** Application d’entraînement quotidien à l’espagnol (Espagne), gratuite et locale : jeux courts, mémoire des exercices passés et entraînement des quatre compétences (CE, CO, EE, EO). Backend FastAPI + SQLite, client web sans étape de build, modèles ML/DL exécutés sur un PC portable.
 
-## Fonctionnalités
+**EN —** A daily Spanish (Spain) learning application, **free and local: short exercises, memory of previous mistakes and practice across all four language skills (reading, listening, writing and speaking). FastAPI + SQLite backend, web client with no build step, and ML/DL models running locally on a laptop.
 
-| Compétence | Ce que fait l’app | Techno |
-|---|---|---|
-| Mémoire | Répétition espacée (SM-2-lite) ; une erreur revient dès la session suivante | `app/srs.py` |
-| Vocabulaire, grammaire, conjugaison | Vocabulaire par thèmes, ser/estar, por/para, indicatif/subjonctif, ordre des mots ; subjonctif présent **généré par règles** (aucune conjugaison inventée) | `app/generators.py` |
-| **CE** : lecture | Textes courts + questions à choix multiple | `static/ce.js`, `scripts/make_reading.py` |
-| **CO** : écoute | Dictées lues par un TTS local, vitesse réglable | Piper, `static/co.js` |
-| **EE** : écriture | Correction par LLM local ; chaque erreur devient une carte de révision | Ollama, `app/llm.py` |
-| **EO** : oral | Shadowing : tu répètes, Whisper transcrit, score mot à mot | faster-whisper, `static/eo.js` |
-| Motivation | XP, niveaux, série quotidienne, courbe sur 14 jours, points faibles | `/api/stats` |
-| Confort | Aide EN ou FR, barre d’accents, fiche d’expressions utiles | `static/core.js` |
+## Fonctionnalités / Features
+
+| Compétence / Skill | Description (FR) | Description (EN) | Tech |
+|---|---|---|---|
+| Mémoire / Memory | Répétition espacée (SM-2-lite) ; une erreur revient dès la session suivante. | Spaced repetition (SM-2-lite); mistakes are reviewed again in the next session. | `app/srs.py` |
+| Vocabulaire, grammaire, conjugaison / Vocabulary, grammar, conjugation | Vocabulaire par thèmes, ser/estar, por/para, indicatif/subjonctif, ordre des mots ; subjonctif présent généré par règles. | Thematic vocabulary, ser/estar, por/para, indicative/subjunctive, word order; present subjunctive forms generated using explicit rules. | `app/generators.py` |
+| **CE : lecture / Reading** | Textes courts et questions à choix multiple. | Short texts and multiple-choice comprehension questions. | `static/ce.js`, `scripts/make_reading.py` |
+| **CO : écoute / Listening** | Dictées lues par un TTS local, avec vitesse réglable. | Dictations read aloud by a local TTS engine, with adjustable speed. | Piper, `static/co.js` |
+| **EE : écriture / Writing** | Correction par LLM local ; chaque erreur devient une carte de révision. | Writing corrections using a local LLM; every mistake becomes a revision card. | Ollama, `app/llm.py` |
+| **EO : oral / Speaking** | Shadowing : tu répètes, Whisper transcrit et un score mot à mot est calculé. | Shadowing: repeat a sentence, Whisper transcribes it, and a word-by-word score is calculated. | faster-whisper, `static/eo.js` |
+| Motivation | XP, niveaux, série quotidienne, courbe sur 14 jours, points faibles. | XP, levels, daily streaks, 14-day progress chart and identified weak points. | `/api/stats` |
+| Confort / User experience | Aide disponible en anglais ou en français, barre d'accents et fiche d'expressions utiles. | Help available in English or French, accent character toolbar and useful expressions reference sheet. | `static/core.js` |
 
 ## Architecture
 
-```
-app/        API FastAPI : main (routes), models (SQLModel), srs, grading, generators, llm, speech
-content/    items/*.json (exercices), rules.json (explications EN/FR), sheet.json (expressions utiles)
-static/     client web : core.js (sessions, accueil) + un module par compétence (ce, co, ee, eo)
-scripts/    seed (charge le contenu), make_reading (texte vers exercice de lecture), pregen_audio
-tests/      cœur pur (SRS, générateurs, correcteurs) + tests d’API
-```
+\```text
+app/        API FastAPI: main (routes), models (SQLModel), srs, grading, generators, llm, speech
+content/    items/*.json (exercises), rules.json (EN/FR explanations), sheet.json (useful expressions)
+static/     web client: core.js (sessions, home) + one module per skill (ce, co, ee, eo)
+scripts/    seed (load content), make_reading (text-to-reading exercise), pregen_audio
+tests/      core logic (SRS, generators, graders) + API tests
+\```
 
-Les réponses ne quittent jamais le serveur : la correction se fait côté API (`/api/answer`).
+**FR —** Les réponses ne quittent jamais le serveur : la correction se fait côté API (`/api/answer`).
 
-## Démarrage (Windows, PowerShell)
+**EN —** Answers never leave the local server: all grading is handled by the API (`/api/answer`).
 
-Python 3.10 ou plus récent.
+## Démarrage / Getting Started (Windows, PowerShell)
 
-```powershell
+**FR —** Python 3.10 ou plus récent.
+
+**EN —** Python 3.10 or later is required.
+
+\```powershell
 git clone https://github.com/ArthurCoronFrench/espanol-diario.git
 cd espanol-diario
 python -m venv .venv
@@ -40,56 +46,89 @@ pip install -r requirements.txt
 copy .env.example .env
 python -m scripts.seed
 uvicorn app.main:app --reload
-```
+\```
 
-Ouvre http://127.0.0.1:8000, saisis ton prénom et lance la session du jour. Chaque prénom a sa propre progression, ce qui permet de partager l’app avec quelques personnes.
+**FR —** Ouvre http://127.0.0.1:8000, saisis ton prénom et lance la session du jour. Chaque prénom possède sa propre progression, ce qui permet de partager l'application avec quelques personnes.
 
-## Modèles gratuits (optionnels)
+**EN —** Open http://127.0.0.1:8000, enter your first name and start your daily session. Each name has its own progress history, allowing a few people to share the same application.
 
-Sans eux, vocabulaire, grammaire, conjugaison et lecture fonctionnent déjà ; chaque modèle active une compétence.
+## Modèles gratuits (optionnels) / Free Models (Optional)
 
-- **EE (écriture)** : installer [Ollama](https://ollama.com), puis `ollama pull qwen2.5:3b` (un modèle plus gros si ton GPU le permet). Tout endpoint compatible OpenAI convient via `LLM_BASE_URL`, `LLM_MODEL` et `LLM_API_KEY` (vérifie leurs quotas gratuits actuels).
-- **EO (oral)** : `pip install -r requirements-ml.txt` ; Whisper `small` tourne sur CPU (int8) par défaut (`WHISPER_MODEL` change de modèle, `WHISPER_DEVICE=cuda` active le GPU, bibliothèques CUDA 12 requises). Le modèle, environ 500 Mo, est téléchargé au premier usage.
-- **CO (écoute)** : `python -m piper_tts.download_voices es_ES-davefx-medium --data-dir models` télécharge la voix ; `PIPER_VOICE` pointe sur son fichier `.onnx` (par défaut `models/es_ES-davefx-medium.onnx`). `python -m scripts.pregen_audio` génère tous les audios à l’avance.
+**FR —** Sans ces modèles, le vocabulaire, la grammaire, la conjugaison et la lecture fonctionnent déjà. Chaque modèle active une compétence supplémentaire.
 
-## Ajouter du contenu
+**EN —** Vocabulary, grammar, conjugation and reading already work without these models. Each additional model enables another learning skill.
 
-Dépose un fichier JSON dans `content/items/` (liste d’items `{id, kind, tag, cefr, payload}`), puis relance `python -m scripts.seed`.
+- **EE (écriture / writing):**
+  - **FR —** Installer [Ollama](https://ollama.com), puis exécuter `ollama pull qwen2.5:3b` (un modèle plus gros si ton GPU le permet). Tout endpoint compatible avec l'API OpenAI convient via `LLM_BASE_URL`, `LLM_MODEL` et `LLM_API_KEY` (vérifie les quotas gratuits actuellement disponibles).
+  - **EN —** Install [Ollama](https://ollama.com), then run `ollama pull qwen2.5:3b` (or a larger model if your GPU can handle it). Any OpenAI-compatible endpoint can also be used through `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY` (check current free-tier quotas).
+
+- **EO (oral / speaking):**
+  - **FR —** Exécuter `pip install -r requirements-ml.txt`. Whisper `small` fonctionne par défaut sur CPU (int8). `WHISPER_MODEL` permet de changer de modèle et `WHISPER_DEVICE=cuda` active le GPU (bibliothèques CUDA 12 requises). Le modèle, d'environ 500 Mo, est téléchargé lors de la première utilisation.
+  - **EN —** Run `pip install -r requirements-ml.txt`. Whisper `small` runs on CPU (int8) by default. Use `WHISPER_MODEL` to change the model and `WHISPER_DEVICE=cuda` to enable GPU acceleration (CUDA 12 libraries required). The model, approximately 500 MB, is downloaded on first use.
+
+- **CO (écoute / listening):**
+  - **FR —** Exécuter `python -m piper_tts.download_voices es_ES-davefx-medium --data-dir models` pour télécharger la voix. `PIPER_VOICE` doit pointer vers son fichier `.onnx` (par défaut `models/es_ES-davefx-medium.onnx`). `python -m scripts.pregen_audio` génère tous les fichiers audio à l'avance.
+  - **EN —** Run `python -m piper_tts.download_voices es_ES-davefx-medium --data-dir models` to download the voice. `PIPER_VOICE` must point to its `.onnx` file (default: `models/es_ES-davefx-medium.onnx`). Run `python -m scripts.pregen_audio` to generate all audio files in advance.
+
+## Ajouter du contenu / Adding Content
+
+**FR —** Dépose un fichier JSON dans `content/items/` (liste d'éléments `{id, kind, tag, cefr, payload}`), puis relance `python -m scripts.seed`.
+
+**EN —** Add a JSON file to `content/items/` (a list of items `{id, kind, tag, cefr, payload}`), then rerun `python -m scripts.seed`.
 
 | kind | payload |
 |---|---|
 | `vocab` | `prompt{en,fr}`, `answer` |
-| `cloze` | `sentence` (avec `___`), `options`, `answer` |
+| `cloze` | `sentence` (avec `___` / containing `___`), `options`, `answer` |
 | `order` | `prompt{en,fr}`, `words`, `answer` |
 | `text` | `title`, `text`, `questions[{q, options, answer}]` |
 | `dictation`, `speak` | `text`, `answer` |
-| `fix` | créé automatiquement depuis l’écriture libre |
+| `fix` | Créé automatiquement depuis l'écriture libre / Automatically generated from free writing |
 
-Les conjugaisons sont générées par `app/generators.py`. Pour un nouveau type d’exercice : un correcteur `@grader("kind")` dans `app/grading.py`, un rendu `KINDS.kind` dans `static/`, et des items.
+**FR —** Les conjugaisons sont générées par `app/generators.py`. Pour ajouter un nouveau type d'exercice : créer un correcteur `@grader("kind")` dans `app/grading.py`, un rendu `KINDS.kind` dans `static/` et les éléments correspondants.
 
-Sources de contenu libres à privilégier : Tatoeba (CC BY 2.0 FR), Wikinews (CC BY), Common Voice (CC0). Vérifie toujours la licence avant d’importer.
+**EN —** Conjugations are generated by `app/generators.py`. To add a new exercise type: implement a grader using `@grader("kind")` in `app/grading.py`, add a `KINDS.kind` renderer in `static/`, and provide the corresponding exercise items.
+
+**FR —** Sources de contenu libres à privilégier : Tatoeba (CC BY 2.0 FR), Wikinews (CC BY), Common Voice (CC0). Vérifie toujours la licence avant d'importer du contenu.
+
+**EN —** Recommended open content sources: Tatoeba (CC BY 2.0 FR), Wikinews (CC BY) and Common Voice (CC0). Always check the licence before importing content.
 
 ## Tests
 
-```powershell
+\```powershell
 python -m pytest -q
-```
+\```
 
-La CI GitHub Actions lance les mêmes tests à chaque push. Les tests du cœur couvrent le planificateur, le générateur de conjugaison et tous les correcteurs ; les tests d’API (session, correction, statistiques, réinjection des erreurs d’écriture) sont ignorés si FastAPI n’est pas installé.
+**FR —** La CI GitHub Actions lance les mêmes tests à chaque push. Les tests du cœur couvrent le planificateur, le générateur de conjugaison et tous les correcteurs. Les tests d'API (session, correction, statistiques, réinjection des erreurs d'écriture) sont ignorés si FastAPI n'est pas installé.
 
-## Statut et limites
+**EN —** GitHub Actions CI runs the same tests on every push. Core tests cover the scheduler, conjugation generator and all graders. API tests (sessions, grading, statistics and writing mistake reinjection) are skipped if FastAPI is not installed.
 
-- Le cœur pur est testé ; l’API et les modèles (Ollama, Whisper, Piper) n’ont pas été exécutés de bout en bout dans l’environnement de développement initial. Les premiers retours de CI ou d’usage serviront à corriger d’éventuels écarts.
-- Le score d’oral compare la transcription à la phrase cible : c’est un indicateur de compréhensibilité, pas une évaluation phonétique.
-- Le contenu de départ est volontairement réduit (une cinquantaine d’items, 2 textes) : l’architecture est prête pour en ajouter.
+## Statut et limites / Status and Limitations
 
-## Feuille de route
+- **FR —** Le cœur pur est testé ; l'API et les modèles (Ollama, Whisper, Piper) n'ont pas été exécutés de bout en bout dans l'environnement de développement initial. Les premiers retours de CI ou d'utilisation permettront de corriger d'éventuels écarts.
 
-1. FSRS à la place de SM-2-lite (même signature `review`), avec paramètres ajustés sur l’historique.
-2. Test de placement adaptatif (B1 vers C1).
-3. Niveau CECR automatique des textes ; brancher `grading.similarity` pour accepter des traductions libres justes mais différentes.
-4. Prononciation phonémique (wav2vec2) ; PWA pour le téléphone.
+  **EN —** The core logic has been tested; the API and models (Ollama, Whisper, Piper) have not yet been tested end-to-end in the initial development environment. Early CI results and user feedback will help identify and fix any issues.
 
-## Licence
+- **FR —** Le score d'oral compare la transcription à la phrase cible : c'est un indicateur de compréhensibilité, pas une évaluation phonétique.
 
-MIT, voir [LICENSE](LICENSE).
+  **EN —** The speaking score compares the transcription with the target sentence. It is an indicator of intelligibility, not a phonetic pronunciation assessment.
+
+- **FR —** Le contenu initial est volontairement réduit (une cinquantaine d'items, 2 textes), mais l'architecture est conçue pour en accueillir davantage.
+
+  **EN —** The initial content library is intentionally small (around 50 items and 2 texts), but the architecture is designed to support additional content.
+
+## Feuille de route / Roadmap
+
+1. **FR —** Remplacer SM-2-lite par FSRS (même signature `review`), avec des paramètres ajustés sur l'historique.  
+   **EN —** Replace SM-2-lite with FSRS (same `review` signature), with parameters tuned using review history.
+
+2. **FR —** Ajouter un test de placement adaptatif (B1 vers C1).  
+   **EN —** Add an adaptive placement test (B1 to C1).
+
+3. **FR —** Ajouter un niveau CECR automatique aux textes ; connecter `grading.similarity` pour accepter des traductions libres correctes mais formulées différemment.  
+   **EN —** Automatically assign CEFR levels to reading texts; integrate `grading.similarity` to accept valid free translations with different wording.
+
+4. **FR —** Ajouter une évaluation phonémique de la prononciation (wav2vec2) et une PWA pour téléphone.  
+   **EN —** Add phoneme-level pronunciation assessment (wav2vec2) and a mobile-friendly PWA.
+
+## Licence / License
