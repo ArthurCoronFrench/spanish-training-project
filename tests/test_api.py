@@ -34,3 +34,20 @@ def test_session_hides_answers_and_grading_feeds_stats(client, uid):
     assert r["verdict"] == "wrong" and r["xp"] == 2
     st = client.get(f"/api/stats/{uid}").json()
     assert st["today"] == 2 and st["weak"]
+
+
+def test_writing_errors_become_review_cards(client, uid, monkeypatch):
+    from app import llm
+
+    async def fake(text, level, help_lang):
+        return {"corrected": "Estoy bien.", "natural": "Estoy bien.",
+                "errors": [{"span": "soy bien", "fix": "estoy bien", "tag": "ser_estar", "why": "estar"}]}
+
+    monkeypatch.setattr(llm, "correct_writing", fake)
+    r = client.post("/api/writing", json={"user_id": uid, "text": "Soy bien."}).json()
+    assert r["new_cards"] == 1
+    again = client.post("/api/writing", json={"user_id": uid, "text": "Soy bien."}).json()
+    assert again["new_cards"] == 0  # same mistake: no duplicate card
+    items = client.get(f"/api/session/{uid}", params={"n": 60}).json()
+    fix = next(i for i in items if i["kind"] == "fix")
+    assert fix["payload"]["wrong"] == "soy bien" and "answer" not in fix["payload"]

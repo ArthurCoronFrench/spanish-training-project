@@ -17,7 +17,7 @@ from sqlmodel import Session, select
 
 from . import llm, speech
 from .grading import grade_item
-from .models import Card, Item, Review, User, engine, init_db
+from .models import Card, Item, Review, User, Writing, engine, init_db
 from .srs import CardState
 from .srs import review as srs_review
 
@@ -132,14 +132,33 @@ def stats(user_id: int, s: Session = Depends(db)):
 
 
 class Essay(BaseModel):
+    user_id: int
     text: str
     level: str = "B2"
     help_lang: str = "English"
 
 
 @app.post("/api/writing")
-async def writing(e: Essay):
-    return await llm.correct_writing(e.text, e.level, e.help_lang)
+async def writing(e: Essay, s: Session = Depends(db)):
+    """LLM correction. Every error becomes a 'fix' card due today, so it comes back in the next session."""
+    res = await llm.correct_writing(e.text, e.level, e.help_lang)
+    new = 0
+    for err in res.get("errors", []):
+        if not isinstance(err, dict):
+            continue
+        span, fix = (err.get("span") or "").strip(), (err.get("fix") or "").strip()
+        if not span or not fix or span == fix:
+            continue
+        iid = "w:" + hashlib.sha1(f"{span}|{fix}".encode()).hexdigest()[:10]
+        if not s.get(Item, iid):
+            s.add(Item(id=iid, kind="fix", tag=err.get("tag"), cefr=e.level,
+                       payload=json.dumps({"wrong": span, "answer": fix, "why": err.get("why", "")}, ensure_ascii=False)))
+        if not s.get(Card, (e.user_id, iid)):
+            s.add(Card(user_id=e.user_id, item_id=iid, due=today()))
+            new += 1
+    s.add(Writing(user_id=e.user_id, text=e.text, result=json.dumps(res, ensure_ascii=False)))
+    s.commit()
+    return {**res, "new_cards": new}
 
 
 @app.post("/api/speaking")

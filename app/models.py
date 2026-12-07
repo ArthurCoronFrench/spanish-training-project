@@ -41,6 +41,14 @@ class Review(SQLModel, table=True):
     ms: int | None = None
 
 
+class Writing(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="user.id")
+    at: datetime = Field(default_factory=datetime.utcnow)
+    text: str
+    result: str  # JSON returned by the LLM
+
+
 engine = create_engine(settings.db_url, connect_args={"check_same_thread": False})
 
 
