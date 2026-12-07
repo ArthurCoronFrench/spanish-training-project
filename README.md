@@ -17,6 +17,8 @@
 | Motivation | XP, niveaux, série quotidienne, courbe sur 14 jours, points faibles. | XP, levels, daily streaks, 14-day progress chart and identified weak points. | `/api/stats` |
 | Confort / User experience | Aide disponible en anglais ou en français, barre d'accents et fiche d'expressions utiles. | Help available in English or French, accent character toolbar and useful expressions reference sheet. | `static/core.js` |
 
+
+
 ## Architecture
 
 \```text
@@ -31,6 +33,8 @@ tests/      core logic (SRS, generators, graders) + API tests
 
 **EN —** Answers never leave the local server: all grading is handled by the API (`/api/answer`).
 
+
+
 ## Démarrage / Getting Started (Windows, PowerShell)
 
 **FR —** Python 3.10 ou plus récent.
@@ -39,18 +43,27 @@ tests/      core logic (SRS, generators, graders) + API tests
 
 \```powershell
 git clone https://github.com/ArthurCoronFrench/spanish-training-project.git
+
 cd espanol-diario
+
 python -m venv .venv
+
 .venv\Scripts\activate
+
 pip install -r requirements.txt
+
 copy .env.example .env
+
 python -m scripts.seed
+
 uvicorn app.main:app --reload
 \```
 
 **FR —** Ouvre http://127.0.0.1:8000, saisis ton prénom et lance la session du jour. Chaque prénom possède sa propre progression, ce qui permet de partager l'application avec quelques personnes.
 
 **EN —** Open http://127.0.0.1:8000, enter your first name and start your daily session. Each name has its own progress history, allowing a few people to share the same application.
+
+
 
 ## Modèles gratuits (optionnels) / Free Models (Optional)
 
