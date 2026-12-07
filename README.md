@@ -49,8 +49,8 @@ Ouvre http://127.0.0.1:8000, saisis ton prénom et lance la session du jour. Cha
 Sans eux, vocabulaire, grammaire, conjugaison et lecture fonctionnent déjà ; chaque modèle active une compétence.
 
 - **EE (écriture)** : installer [Ollama](https://ollama.com), puis `ollama pull qwen2.5:3b` (un modèle plus gros si ton GPU le permet). Tout endpoint compatible OpenAI convient via `LLM_BASE_URL`, `LLM_MODEL` et `LLM_API_KEY` (vérifie leurs quotas gratuits actuels).
-- **EO (oral)** : `pip install -r requirements-ml.txt` ; Whisper `small` tourne sur CPU (int8) ou sur un petit GPU (`WHISPER_MODEL` pour en changer).
-- **CO (écoute)** : télécharger une voix Piper espagnole (par exemple `es_ES-davefx-medium`, fichiers `.onnx` + `.onnx.json`) dans `models/` et renseigner `PIPER_VOICE`. `python -m scripts.pregen_audio` génère tous les audios à l’avance.
+- **EO (oral)** : `pip install -r requirements-ml.txt` ; Whisper `small` tourne sur CPU (int8) par défaut (`WHISPER_MODEL` change de modèle, `WHISPER_DEVICE=cuda` active le GPU, bibliothèques CUDA 12 requises). Le modèle, environ 500 Mo, est téléchargé au premier usage.
+- **CO (écoute)** : `python -m piper_tts.download_voices es_ES-davefx-medium --data-dir models` télécharge la voix ; `PIPER_VOICE` pointe sur son fichier `.onnx` (par défaut `models/es_ES-davefx-medium.onnx`). `python -m scripts.pregen_audio` génère tous les audios à l’avance.
 
 ## Ajouter du contenu
 
