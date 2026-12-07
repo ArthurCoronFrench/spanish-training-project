@@ -16,7 +16,7 @@ from sqlalchemy import func
 from sqlmodel import Session, select
 
 from . import llm, speech
-from .grading import grade_item
+from .grading import grade_item, speak_score
 from .models import Card, Item, Review, User, Writing, engine, init_db
 from .srs import CardState
 from .srs import review as srs_review
@@ -169,7 +169,7 @@ async def speaking(target: str, audio: UploadFile):
         heard = speech.transcribe(f.name)
     finally:
         Path(f.name).unlink(missing_ok=True)
-    return {"heard": heard, "score": speech.speak_score(target, heard)}
+    return {"heard": heard, "score": speak_score(target, heard)}
 
 
 @app.get("/api/tts")

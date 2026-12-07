@@ -1,7 +1,5 @@
 import hashlib
-import re
 import subprocess
-from difflib import SequenceMatcher
 from pathlib import Path
 
 from .config import settings
@@ -18,12 +16,6 @@ def transcribe(path: str) -> str:
         _whisper = WhisperModel(settings.whisper_model, device="auto", compute_type="int8")
     segments, _ = _whisper.transcribe(path, language="es", vad_filter=True)
     return " ".join(s.text.strip() for s in segments)
-
-
-def speak_score(target: str, heard: str) -> float:
-    """Rough proxy: word-level similarity between the target and the ASR transcript (0..1)."""
-    words = lambda s: re.findall(r"\w+", s.lower())
-    return SequenceMatcher(None, words(target), words(heard)).ratio()
 
 
 def synthesize(text: str, out: Path) -> Path:

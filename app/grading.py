@@ -1,6 +1,7 @@
 import json
 import re
 import unicodedata
+from difflib import SequenceMatcher
 
 _ART = re.compile(r"^(el|la|los|las|un|una) ")
 
@@ -79,3 +80,16 @@ def _grade_dictation(payload, given):
     expected = str(payload["answer"])
     g, e = " ".join(_words(given)), " ".join(_words(expected))
     return ("exact" if g == e else "accent" if strip_accents(g) == strip_accents(e) else "wrong"), expected, None
+
+
+def speak_score(target: str, heard: str) -> float:
+    """Word-level similarity between the target sentence and the ASR transcript (0..1)."""
+    return SequenceMatcher(None, _words(target), _words(heard)).ratio()
+
+
+@grader("speak")
+def _grade_speak(payload, given):
+    """Shadowing: `given` is what Whisper heard. Proxy for pronunciation = words recognised, in order."""
+    expected = str(payload["answer"])
+    r = speak_score(expected, given)
+    return ("exact" if r >= 0.85 else "accent" if r >= 0.65 else "wrong"), expected, round(r, 2)
