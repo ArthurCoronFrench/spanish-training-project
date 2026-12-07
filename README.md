@@ -38,7 +38,7 @@ tests/      core logic (SRS, generators, graders) + API tests
 **EN —** Python 3.10 or later is required.
 
 \```powershell
-git clone https://github.com/ArthurCoronFrench/espanol-diario.git
+git clone https://github.com/ArthurCoronFrench/spanish-training-project.git
 cd espanol-diario
 python -m venv .venv
 .venv\Scripts\activate
